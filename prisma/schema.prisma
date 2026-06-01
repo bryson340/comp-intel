@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  name        String?
+  email       String   @unique
+  password    String?
+  image       String?
+  submissions Salary[]
+  createdAt   DateTime @default(now())
+}
+
+model Salary {
+  id          String   @id @default(cuid())
+  company     String
+  companySlug String
+  jobTitle    String
+  level       String
+  baseSalary  Float
+  bonus       Float    @default(0)
+  stock       Float    @default(0)
+  totalComp   Float
+  location    String
+  currency    String   @default("INR")
+  yearsOfExp  Int
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  verified    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([companySlug])
+  @@index([level])
+  @@index([location])
+}
